@@ -160,8 +160,9 @@ class VulnerabilityResource(Resource):
             return jsonify(all_vulnerabilities_data)
 
         except Exception as e:
-            error_message = str(e)
-            return jsonify({"error": error_message}), 500
+            # The detail goes to the log, never to the caller
+            app.logger.exception("Could not list vulnerabilities: %s", e)
+            return jsonify({"error": "Could not list vulnerabilities"}), 500
 
 
 # Use '/vulnerabilities' to get all vulnerabilities found
@@ -301,7 +302,9 @@ def upload():
         return jsonify({"msg": "uploaded successfully"})
 
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        # The detail goes to the log, never to the caller
+        app.logger.exception("Could not store the upload: %s", e)
+        return jsonify({"error": "Could not store the upload"}), 500
 
 
 def command_handler():

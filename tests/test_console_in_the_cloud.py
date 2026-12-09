@@ -35,6 +35,12 @@ class TestConsoleApp(unittest.TestCase):
         self.assertEqual(data["user_id"], "test_user")
         self.assertEqual(data["data"], {"key": "value"})
 
+    def test_upload_error_does_not_leak_details(self):
+        # Not the JSON string the agent sends, so the console fails inside
+        response = self.app.post('/c/console/upload', json={"not": "a payload"})
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.get_json(), {"error": "Could not store the upload"})
+
 
 if __name__ == '__main__':
     unittest.main()
