@@ -1,0 +1,24 @@
+# Security updates only: this is a dissertation snapshot, so routine version
+# bumps would only bury the alerts that matter. Dependabot security updates
+# (turned on in the repository settings) still open pull requests for advisories.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /webapp
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
