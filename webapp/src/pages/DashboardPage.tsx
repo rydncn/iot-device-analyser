@@ -10,15 +10,15 @@ import {
   CardHeader,
   CardTitle,
 } from "../components/ui/card";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ScansPage } from "./ScansPage.tsx";
 import { fetchApi } from "../util/fetchApi.ts";
-
-let scanStatusInterval: NodeJS.Timeout;
 
 export const DashboardPage = () => {
   const [agents, setAgents] = useState<number>(0);
   const [scanStatus, setScanStatus] = useState<boolean>(false);
+  // The timer that re-checks a running scan, so it can be stopped
+  const scanStatusInterval = useRef<ReturnType<typeof setInterval>>();
 
   // Check status of scan
   // This tells the UI how many agents are connected
@@ -35,7 +35,7 @@ export const DashboardPage = () => {
 
         // If number of agents hits 0, end the scan check
         if (data.connected_agents === 0) {
-          clearInterval(scanStatusInterval);
+          clearInterval(scanStatusInterval.current);
         }
       })
       .catch((error: Error) => {
@@ -45,11 +45,8 @@ export const DashboardPage = () => {
 
   // Runs scan status check every minute until it is completed
   const startPolling = () => {
-    const interval = setInterval(checkScanStatus, 60000);
-    return () => {
-      clearInterval(interval);
-      setScanStatus(false);
-    };
+    clearInterval(scanStatusInterval.current);
+    scanStatusInterval.current = setInterval(checkScanStatus, 60000);
   };
 
   const handleRunScan = () => {

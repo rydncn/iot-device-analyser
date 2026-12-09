@@ -1,32 +1,25 @@
-import {
-  expect,
-  describe,
-  test,
-  beforeAll,
-  afterEach,
-  afterAll,
-} from "vitest";
+import { expect, describe, test, beforeAll, afterEach, afterAll } from "vitest";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { setupServer } from "msw/node";
-import { rest } from "msw";
+import { http, HttpResponse } from "msw";
 import { DashboardPage } from "../../pages/DashboardPage.tsx";
 
 const apiUrl = import.meta.env.VITE_API_URL;
 
 // The console reports one agent as connected once a scan is requested
 const server = setupServer(
-  rest.get(`${apiUrl}/c/console/doscan`, (_req, res, ctx) =>
-    res(ctx.json({ message: "Command queued" })),
+  http.get(`${apiUrl}/c/console/doscan`, () =>
+    HttpResponse.json({ message: "Command queued" }),
   ),
-  rest.get(`${apiUrl}/c/console/scan-status`, (_req, res, ctx) =>
-    res(ctx.json({ connected_agents: 1 })),
+  http.get(`${apiUrl}/c/console/scan-status`, () =>
+    HttpResponse.json({ connected_agents: 1 }),
   ),
-  rest.get(`${apiUrl}/users`, (_req, res, ctx) => res(ctx.json({ users: [] }))),
-  rest.get(`${apiUrl}/scans`, (_req, res, ctx) => res(ctx.json({ scans: [] }))),
-  rest.get(`${apiUrl}/vulnerabilities`, (_req, res, ctx) => res(ctx.json([]))),
+  http.get(`${apiUrl}/users`, () => HttpResponse.json({ users: [] })),
+  http.get(`${apiUrl}/scans`, () => HttpResponse.json({ scans: [] })),
+  http.get(`${apiUrl}/vulnerabilities`, () => HttpResponse.json([])),
 );
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

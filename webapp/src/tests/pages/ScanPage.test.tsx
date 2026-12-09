@@ -11,13 +11,13 @@ import { screen, fireEvent, render, waitFor } from "@testing-library/react";
 import type { RenderResult } from "@testing-library/react";
 import { ScanPage } from "../../pages/ScanPage.tsx";
 import { setupServer } from "msw/node";
-import { rest } from "msw";
+import { http, HttpResponse } from "msw";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const apiUrl = import.meta.env.VITE_API_URL;
 
 export const handlers = [
-  rest.get(`${apiUrl}/scans/:scan_id`, (_req, res, ctx) => {
+  http.get(`${apiUrl}/scans/:scan_id`, () => {
     // Mock response from API
     const mockResponse = {
       data: [
@@ -133,7 +133,7 @@ export const handlers = [
       timestamp: "2023-09-26 13:09:39.601823",
       user_id: "00000000-0000-4000-8000-000000000001",
     };
-    return res(ctx.status(200), ctx.json(mockResponse));
+    return HttpResponse.json(mockResponse);
   }),
 ];
 
