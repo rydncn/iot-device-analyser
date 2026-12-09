@@ -121,3 +121,7 @@ The full original history, including every commit and branch, is on [GitLab](htt
 ## Credits
 
 Built by Ryan Duncan. **Huw Evans** supervised the project and wrote the first versions of the agent, its worker queue and the console, which the rest of the project grew from.
+
+## Licence
+
+[MIT](LICENSE).
