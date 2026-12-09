@@ -109,7 +109,7 @@ The brief was to show the idea works and leave an architecture someone could tak
 
 ## Changes since the dissertation
 
-The full original history, including every commit and branch, is on [GitLab](https://gitlab.com/masters-project/iot-device-analyser). This repository starts from the final version, with these changes to make it presentable and runnable by someone else:
+This repository starts from the final version of the dissertation project, with these changes to make it presentable and runnable by someone else:
 
 - Removed early experiments (`old-trials/`), the supervisor's notes for the write-up, an unused template folder and a demo script.
 - Replaced real scan results in the tests with made-up data, and the hard-coded console address with `CONSOLE_URL`.
