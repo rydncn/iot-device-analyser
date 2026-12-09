@@ -11,13 +11,13 @@ import { render, waitFor } from "@testing-library/react";
 import type { RenderResult } from "@testing-library/react";
 import { UserPage } from "../../pages/UserPage.tsx";
 import { setupServer } from "msw/node";
-import { rest } from "msw";
+import { http, HttpResponse } from "msw";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const apiUrl = import.meta.env.VITE_API_URL;
 
 export const handlers = [
-  rest.get(`${apiUrl}/users/:user_id`, (_req, res, ctx) => {
+  http.get(`${apiUrl}/users/:user_id`, () => {
     // Mock response from API
     const mockResponse = {
       users: [
@@ -253,7 +253,7 @@ export const handlers = [
         },
       ],
     };
-    return res(ctx.status(200), ctx.json(mockResponse));
+    return HttpResponse.json(mockResponse);
   }),
 ];
 

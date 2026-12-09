@@ -8,14 +8,8 @@ import { format } from "date-fns";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { SuccessMessage } from "../components/success-message.tsx";
-
-// Shape of /generate-report: the scans in the date range
-type ReportVulnerabilities = Record<string, { cvss_score: string }>;
-type ReportData = {
-  scans: {
-    data?: { vulners_scan?: { vulnerabilities?: ReportVulnerabilities }[] }[];
-  }[];
-};
+import { uniqueVulnerabilities } from "../util/report.ts";
+import type { ReportData } from "../util/report.ts";
 
 // Flask API URL stored as an env variable
 const apiUrl = import.meta.env.VITE_API_URL;
@@ -89,38 +83,8 @@ export const ReportsPage = () => {
       }
     });
 
-    // Create a Set to store unique vulnerabilities with key and cvss_score
-    const uniqueVulnerabilities = new Set<{
-      key: string;
-      cvss_score: string;
-    }>();
-
-    data.scans.forEach((item) => {
-      if (item.data && Array.isArray(item.data)) {
-        item.data.forEach((dataItem) => {
-          if (dataItem.vulners_scan && Array.isArray(dataItem.vulners_scan)) {
-            dataItem.vulners_scan.forEach((vulnersScanItem) => {
-              if (
-                vulnersScanItem.vulnerabilities &&
-                typeof vulnersScanItem.vulnerabilities === "object"
-              ) {
-                const vulnerabilities = vulnersScanItem.vulnerabilities;
-                const keys = Object.keys(vulnerabilities);
-
-                // Add the keys and cvss_score to the Set for deduplication
-                keys.forEach((key) => {
-                  const cvss_score = vulnerabilities[key].cvss_score;
-                  uniqueVulnerabilities.add({ key, cvss_score });
-                });
-              }
-            });
-          }
-        });
-      }
-    });
-
-    // Convert the Set back to an array if needed
-    const uniqueVulnerabilitiesArray = Array.from(uniqueVulnerabilities);
+    // Each CVE once, however many devices have it
+    const uniqueVulnerabilitiesArray = uniqueVulnerabilities(data);
 
     autoTable(pdfDoc, {
       head: [["No. of Scans", "No. of Vulnerabilities"]],

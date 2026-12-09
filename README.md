@@ -52,7 +52,7 @@ This tool runs active scans, including nmap's vulnerability scripts, which send 
 
 ## Try it with made-up data
 
-You need Python 3.11 or later and Node.js 20 or later. No scanning, and nmap isn't needed for this.
+You need Python 3.11 or later and Node.js 22 or later. No scanning, and nmap isn't needed for this.
 
 ```bash
 # Console
@@ -105,7 +105,6 @@ The brief was to show the idea works and leave an architecture someone could tak
 - **A salted hash for user IDs.** An unsalted SHA-256 of a username can be reversed by hashing a list of likely names.
 - **Polling with a back-off.** Agents poll the console continuously; they should wait between polls and back off when it's unreachable.
 - **A real database and migrations** in place of one SQLite file, and an API with a documented schema shared with the dashboard's types.
-- **Up-to-date dependencies.** They are as they were in early 2024 (only non-breaking security fixes applied), so some packages carry known advisories. Don't deploy this as it is.
 
 ## Changes since the dissertation
 
@@ -114,7 +113,8 @@ This repository starts from the final version of the dissertation project, with 
 - Removed early experiments (`old-trials/`), the supervisor's notes for the write-up, an unused template folder and a demo script.
 - Replaced real scan results in the tests with made-up data, and the hard-coded console address with `CONSOLE_URL`.
 - Fixed the tests so they all run and pass: most of the Python tests were placeholders, and three dashboard tests had drifted from the API. The dashboard's error messages now show the error's text.
-- Fixed the TypeScript build and lint errors, removed ten unused packages and applied non-breaking security updates.
+- Fixed the TypeScript build and lint errors, removed unused packages and brought the dashboard's packages up to date (jsPDF, React Router, Vite, Vitest, ESLint, Mock Service Worker).
+- Fixed two dashboard bugs found on the way: the scan-status timer was never stopped, and the PDF report listed a CVE once per device that had it.
 - Flask's debugger is now off unless `FLASK_DEBUG=1`.
 - Added the made-up data script, this README, CI and a security policy.
 
